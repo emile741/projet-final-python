@@ -4,11 +4,27 @@
 # avoir à taper au clavier à chaque test.
 
 import io
+import json
+import os
+import tempfile
 import unittest
 from contextlib import redirect_stdout
 from unittest.mock import patch
 
-from main import afficher_menu_principal, gerer_profil_utilisateur, main, menu_filtres
+from main import (
+    afficher_menu_principal,
+    gerer_profil_utilisateur,
+    main,
+    menu_filtres,
+)
+from persistance import (
+    charger_depenses,
+    charger_donnees,
+    charger_utilisateur,
+    sauvegarder_depenses,
+    sauvegarder_donnees,
+    sauvegarder_utilisateur,
+)
 from depenses import (
     afficher_depenses,
     afficher_statistiques,
@@ -337,6 +353,14 @@ class TestDepenses(unittest.TestCase):
 class TestMenu(unittest.TestCase):
     # tests de l'étape 3 (menu interactif)
 
+    def setUp(self):
+        # le menu charge donnees.json au démarrage : on remplace
+        # le chargement par des données vides pour tester toujours
+        # la même situation, peu importe le fichier sauvegardé
+        chargeur_simule = patch("main.charger_donnees", return_value=({}, []))
+        self.mock_charger_donnees = chargeur_simule.start()
+        self.addCleanup(chargeur_simule.stop)
+
     def test_afficher_menu_principal_affiche_les_choix(self):
         affichage = io.StringIO()
         with redirect_stdout(affichage):
@@ -403,6 +427,105 @@ class TestMenu(unittest.TestCase):
         texte_affiche = affichage.getvalue()
         self.assertIn("Essence", texte_affiche)
         self.assertNotIn("Épicerie", texte_affiche)
+
+    def test_main_recharge_les_depenses_au_demarrage(self):
+        # on simule un fichier sauvegardé qui contient déjà des dépenses
+        utilisateur_exemple = {
+            "prenom": "Nadine",
+            "nom": "Nadou",
+            "age": 20,
+            "courriel": "nadine@email.com",
+        }
+        self.mock_charger_donnees.return_value = (
+            utilisateur_exemple,
+            depenses_exemple(),
+        )
+        affichage = io.StringIO()
+        # 5 = afficher les dépenses, 0 = quitter
+        with simuler_saisies("5", "0"):
+            with redirect_stdout(affichage):
+                main()
+        self.assertIn("Épicerie", affichage.getvalue())
+
+    def test_main_option_9_sauvegarde_les_donnees(self):
+        with patch("main.sauvegarder_donnees") as mock_sauvegarde:
+            with simuler_saisies("9", "0"):
+                main()
+        mock_sauvegarde.assert_called_once_with({}, [])
+
+
+class TestPersistance(unittest.TestCase):
+    # tests de l'étape 4 (fichiers JSON temporaires)
+
+    def test_sauvegarder_puis_charger_donnees(self):
+        with tempfile.TemporaryDirectory() as dossier_temporaire:
+            nom_fichier = os.path.join(dossier_temporaire, "donnees.json")
+            utilisateur = {
+                "prenom": "Nadine",
+                "nom": "Nadou",
+                "age": 20,
+                "courriel": "nadine.nadou@email.com",
+            }
+            depenses = depenses_exemple()
+            sauvegarder_donnees(utilisateur, depenses, nom_fichier)
+
+            utilisateur_charge, depenses_chargees = charger_donnees(nom_fichier)
+            self.assertEqual(utilisateur_charge, utilisateur)
+            self.assertEqual(depenses_chargees, depenses)
+
+    def test_charger_fichier_inexistant_donne_des_donnees_vides(self):
+        with tempfile.TemporaryDirectory() as dossier_temporaire:
+            nom_fichier = os.path.join(dossier_temporaire, "inexistant.json")
+            utilisateur_charge, depenses_chargees = charger_donnees(nom_fichier)
+            self.assertEqual(utilisateur_charge, {})
+            self.assertEqual(depenses_chargees, [])
+
+    def test_fichier_json_a_la_structure_demandee(self):
+        with tempfile.TemporaryDirectory() as dossier_temporaire:
+            nom_fichier = os.path.join(dossier_temporaire, "donnees.json")
+            utilisateur = {
+                "prenom": "Nadine",
+                "nom": "Nadou",
+                "age": 20,
+                "courriel": "nadine.nadou@email.com",
+            }
+            sauvegarder_donnees(utilisateur, depenses_exemple(), nom_fichier)
+
+            with open(nom_fichier, encoding="utf-8") as fichier_donnees:
+                donnees_lues = json.load(fichier_donnees)
+            self.assertEqual(donnees_lues["utilisateur"]["prenom"], "Nadine")
+            self.assertEqual(donnees_lues["depenses"][1]["description"], "Épicerie")
+
+    def test_sauvegarder_utilisateur_ne_perd_pas_les_depenses(self):
+        with tempfile.TemporaryDirectory() as dossier_temporaire:
+            nom_fichier = os.path.join(dossier_temporaire, "donnees.json")
+            sauvegarder_donnees({}, depenses_exemple(), nom_fichier)
+
+            nouvel_utilisateur = {
+                "prenom": "Karim",
+                "nom": "Tremblay",
+                "age": 30,
+                "courriel": "karim@email.com",
+            }
+            sauvegarder_utilisateur(nouvel_utilisateur, nom_fichier)
+
+            self.assertEqual(charger_utilisateur(nom_fichier), nouvel_utilisateur)
+            self.assertEqual(charger_depenses(nom_fichier), depenses_exemple())
+
+    def test_sauvegarder_depenses_ne_perd_pas_l_utilisateur(self):
+        with tempfile.TemporaryDirectory() as dossier_temporaire:
+            nom_fichier = os.path.join(dossier_temporaire, "donnees.json")
+            utilisateur = {
+                "prenom": "Nadine",
+                "nom": "Nadou",
+                "age": 20,
+                "courriel": "nadine.nadou@email.com",
+            }
+            sauvegarder_donnees(utilisateur, [], nom_fichier)
+            sauvegarder_depenses(depenses_exemple(), nom_fichier)
+
+            self.assertEqual(charger_utilisateur(nom_fichier), utilisateur)
+            self.assertEqual(charger_depenses(nom_fichier), depenses_exemple())
 
 
 if __name__ == "__main__":

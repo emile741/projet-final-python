@@ -23,7 +23,7 @@ projet-final-python/
 - [x] Étape 1 — Gestion de l'utilisateur (`utilisateur.py`)
 - [x] Étape 2 — Gestion des dépenses (`depenses.py`)
 - [x] Étape 3 — Menu interactif (`main.py`)
-- [ ] Étape 4 — Persistance des données JSON (`persistance.py`)
+- [x] Étape 4 — Persistance des données JSON (`persistance.py`)
 - [ ] Tests finaux et livraison (ZIP + GitHub)
 
 Chaque fonctionnalité est développée dans un commit Git distinct

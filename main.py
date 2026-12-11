@@ -1,5 +1,5 @@
 # Programme principal : menu interactif de l'application.
-# La sauvegarde JSON (option 9) sera ajoutée à l'étape 4.
+# Les données sont sauvegardées dans donnees.json (étape 4).
 
 from datetime import datetime
 
@@ -14,6 +14,7 @@ from depenses import (
     rechercher_depense,
     supprimer_depense,
 )
+from persistance import charger_donnees, sauvegarder_donnees
 from utilisateur import (
     afficher_utilisateur,
     modifier_utilisateur,
@@ -132,8 +133,8 @@ def menu_filtres(depenses):
 
 
 def main():
-    utilisateur = {}
-    depenses = []
+    # au démarrage, on recharge les données sauvegardées s'il y en a
+    utilisateur, depenses = charger_donnees()
 
     while True:
         afficher_menu_principal()
@@ -169,7 +170,8 @@ def main():
         elif choix == 8:
             afficher_statistiques(depenses)
         elif choix == 9:
-            print("La sauvegarde des données sera ajoutée à l'étape 4.")
+            sauvegarder_donnees(utilisateur, depenses)
+            print("Données sauvegardées dans donnees.json.")
         elif choix == 0:
             print("Au revoir !")
             break
