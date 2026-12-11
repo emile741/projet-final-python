@@ -1,6 +1,7 @@
-# Programme principal - pour l'instant on teste juste l'utilisateur.
+# Programme principal - étape 2 en cours : utilisateur + dépenses.
 # Le menu interactif sera ajouté à l'étape 3.
 
+from depenses import ajouter_depense, afficher_depenses
 from utilisateur import (
     afficher_utilisateur,
     modifier_utilisateur,
@@ -16,6 +17,11 @@ def main():
 
     modifier_utilisateur(utilisateur)
     afficher_utilisateur(utilisateur)
+
+    print()
+    depenses = []
+    ajouter_depense(depenses)
+    afficher_depenses(depenses)
 
 
 if __name__ == "__main__":

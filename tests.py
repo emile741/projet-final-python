@@ -8,6 +8,13 @@ import unittest
 from contextlib import redirect_stdout
 from unittest.mock import patch
 
+from depenses import (
+    afficher_depenses,
+    ajouter_depense,
+    modifier_depense,
+    rechercher_depense,
+    supprimer_depense,
+)
 from utilisateur import (
     afficher_utilisateur,
     modifier_utilisateur,
@@ -112,6 +119,117 @@ class TestUtilisateur(unittest.TestCase):
         with simuler_saisies("Nadine", "Nadou", "20", "nadine@email.com"):
             modifier_utilisateur(utilisateur)
         self.assertEqual(utilisateur["prenom"], "Nadine")
+
+
+def depenses_exemple():
+    # liste de depart pour les tests, nouvelle a chaque appel
+    return [
+        {
+            "numero": 1,
+            "montant": 45.50,
+            "categorie": "Transport",
+            "date": "2026-12-01",
+            "description": "Essence",
+        },
+        {
+            "numero": 2,
+            "montant": 120.00,
+            "categorie": "Alimentation",
+            "date": "2026-12-02",
+            "description": "Épicerie",
+        },
+        {
+            "numero": 3,
+            "montant": 30.00,
+            "categorie": "Transport",
+            "date": "2026-12-05",
+            "description": "Autobus",
+        },
+    ]
+
+
+class TestDepenses(unittest.TestCase):
+    # tests de l'étape 2
+
+    def test_rechercher_depense_existante_retourne_indice(self):
+        depenses = depenses_exemple()
+        self.assertEqual(rechercher_depense(depenses, 2), 1)
+
+    def test_rechercher_depense_absente_retourne_moins_un(self):
+        depenses = depenses_exemple()
+        self.assertEqual(rechercher_depense(depenses, 99), -1)
+
+    def test_ajouter_depense_dans_liste_vide_donne_numero_1(self):
+        depenses = []
+        with simuler_saisies("60,50", "Loisir", "2026-12-10", "Cinéma"):
+            depense_ajoutee = ajouter_depense(depenses)
+        self.assertEqual(len(depenses), 1)
+        self.assertEqual(depense_ajoutee["numero"], 1)
+        self.assertEqual(depense_ajoutee["montant"], 60.50)
+
+    def test_ajouter_depense_numero_apres_le_plus_grand(self):
+        depenses = depenses_exemple()
+        with simuler_saisies("25", "Alimentation", "2026-12-11", "Restaurant"):
+            depense_ajoutee = ajouter_depense(depenses)
+        self.assertEqual(depense_ajoutee["numero"], 4)
+        self.assertEqual(len(depenses), 4)
+
+    def test_ajouter_depense_refuse_montant_invalide_puis_date_invalide(self):
+        depenses = []
+        with simuler_saisies(
+            "abc", "-10", "33.25", "Transport", "01/12/2026", "2026-12-12", "Taxi"
+        ):
+            depense_ajoutee = ajouter_depense(depenses)
+        self.assertEqual(depense_ajoutee["montant"], 33.25)
+        self.assertEqual(depense_ajoutee["date"], "2026-12-12")
+
+    def test_supprimer_depense_existante(self):
+        depenses = depenses_exemple()
+        with simuler_saisies("2"):
+            depense_supprimee = supprimer_depense(depenses)
+        self.assertEqual(depense_supprimee["numero"], 2)
+        self.assertEqual(len(depenses), 2)
+        self.assertEqual(rechercher_depense(depenses, 2), -1)
+
+    def test_supprimer_depense_absente_ne_change_rien(self):
+        depenses = depenses_exemple()
+        with simuler_saisies("99"):
+            depense_supprimee = supprimer_depense(depenses)
+        self.assertIsNone(depense_supprimee)
+        self.assertEqual(len(depenses), 3)
+
+    def test_modifier_depense_change_seulement_ce_qui_est_tape(self):
+        depenses = depenses_exemple()
+        # numero 1, puis : montant change, categorie gardee,
+        # date gardee, description changee
+        with simuler_saisies("1", "50", "", "", "Plein d'essence"):
+            modifier_depense(depenses)
+        self.assertEqual(depenses[0]["montant"], 50.0)
+        self.assertEqual(depenses[0]["categorie"], "Transport")
+        self.assertEqual(depenses[0]["description"], "Plein d'essence")
+
+    def test_modifier_depense_absente_ne_change_rien(self):
+        depenses = depenses_exemple()
+        with simuler_saisies("99"):
+            depense_modifiee = modifier_depense(depenses)
+        self.assertIsNone(depense_modifiee)
+        self.assertEqual(depenses[0]["montant"], 45.50)
+
+    def test_afficher_depenses_affiche_chaque_depense(self):
+        depenses = depenses_exemple()
+        affichage = io.StringIO()
+        with redirect_stdout(affichage):
+            afficher_depenses(depenses)
+        texte_affiche = affichage.getvalue()
+        self.assertIn("Essence", texte_affiche)
+        self.assertIn("Épicerie", texte_affiche)
+        self.assertIn("120.00", texte_affiche)
+
+    def test_afficher_depenses_vide(self):
+        affichage = io.StringIO()
+        with redirect_stdout(affichage):
+            afficher_depenses([])
+        self.assertIn("Aucune dépense", affichage.getvalue())
 
 
 if __name__ == "__main__":
