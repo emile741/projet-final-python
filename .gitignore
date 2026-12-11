@@ -1,0 +1,15 @@
+# Fichiers générés par Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Fichiers de données créés à l'exécution (persistance JSON)
+donnees.json
+
+# Environnements virtuels et fichiers système
+.venv/
+venv/
+.env
+.DS_Store
+.idea/
+.vscode/
