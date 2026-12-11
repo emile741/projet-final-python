@@ -209,3 +209,67 @@ def filtrer_par_periode(depenses, date_debut, date_fin):
         if date_debut <= depense["date"] <= date_fin:
             depenses_trouvees.append(depense)
     return depenses_trouvees
+
+
+def calculer_total_depenses(depenses):
+    # additionne le montant de toutes les dépenses
+    montant_total = 0.0
+    for depense in depenses:
+        montant_total += depense["montant"]
+    return round(montant_total, 2)
+
+
+def calculer_depense_moyenne(depenses):
+    if not depenses:
+        return 0.0
+    montant_total = calculer_total_depenses(depenses)
+    return round(montant_total / len(depenses), 2)
+
+
+def trouver_depense_plus_elevee(depenses):
+    # retourne la dépense qui a le plus gros montant, ou None si vide
+    if not depenses:
+        return None
+    depense_plus_elevee = depenses[0]
+    for depense in depenses:
+        if depense["montant"] > depense_plus_elevee["montant"]:
+            depense_plus_elevee = depense
+    return depense_plus_elevee
+
+
+def calculer_total_par_categorie(depenses):
+    # retourne un dictionnaire : catégorie -> montant total
+    totaux_par_categorie = {}
+    for depense in depenses:
+        categorie_depense = depense["categorie"]
+        if categorie_depense not in totaux_par_categorie:
+            totaux_par_categorie[categorie_depense] = 0.0
+        totaux_par_categorie[categorie_depense] += depense["montant"]
+    for categorie_depense in totaux_par_categorie:
+        totaux_par_categorie[categorie_depense] = round(
+            totaux_par_categorie[categorie_depense], 2
+        )
+    return totaux_par_categorie
+
+
+def afficher_statistiques(depenses):
+    if not depenses:
+        print("Aucune dépense à analyser.")
+        return
+
+    print("--- Statistiques des dépenses ---")
+    print(f"Montant total : {calculer_total_depenses(depenses):.2f} $")
+    print(f"Dépense moyenne : {calculer_depense_moyenne(depenses):.2f} $")
+
+    depense_plus_elevee = trouver_depense_plus_elevee(depenses)
+    print(
+        f"Dépense la plus élevée : {depense_plus_elevee['montant']:.2f} $ "
+        f"({depense_plus_elevee['description']}, "
+        f"n° {depense_plus_elevee['numero']})"
+    )
+
+    print("Total par catégorie :")
+    totaux_par_categorie = calculer_total_par_categorie(depenses)
+    for categorie_depense in totaux_par_categorie:
+        montant_categorie = totaux_par_categorie[categorie_depense]
+        print(f"  {categorie_depense} : {montant_categorie:.2f} $")

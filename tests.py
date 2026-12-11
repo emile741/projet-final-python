@@ -10,13 +10,18 @@ from unittest.mock import patch
 
 from depenses import (
     afficher_depenses,
+    afficher_statistiques,
     ajouter_depense,
+    calculer_depense_moyenne,
+    calculer_total_depenses,
+    calculer_total_par_categorie,
     filtrer_par_categorie,
     filtrer_par_montant,
     filtrer_par_periode,
     modifier_depense,
     rechercher_depense,
     supprimer_depense,
+    trouver_depense_plus_elevee,
 )
 from utilisateur import (
     afficher_utilisateur,
@@ -275,6 +280,56 @@ class TestDepenses(unittest.TestCase):
         affichage = io.StringIO()
         with redirect_stdout(affichage):
             afficher_depenses([])
+        self.assertIn("Aucune dépense", affichage.getvalue())
+
+
+    def test_calculer_total_depenses(self):
+        depenses = depenses_exemple()
+        self.assertEqual(calculer_total_depenses(depenses), 195.50)
+
+    def test_calculer_total_depenses_vide_donne_zero(self):
+        self.assertEqual(calculer_total_depenses([]), 0.0)
+
+    def test_calculer_depense_moyenne(self):
+        depenses = depenses_exemple()
+        self.assertEqual(calculer_depense_moyenne(depenses), 65.17)
+
+    def test_calculer_depense_moyenne_vide_donne_zero(self):
+        self.assertEqual(calculer_depense_moyenne([]), 0.0)
+
+    def test_trouver_depense_plus_elevee(self):
+        depenses = depenses_exemple()
+        depense_plus_elevee = trouver_depense_plus_elevee(depenses)
+        self.assertEqual(depense_plus_elevee["numero"], 2)
+        self.assertEqual(depense_plus_elevee["montant"], 120.00)
+
+    def test_trouver_depense_plus_elevee_vide_donne_none(self):
+        self.assertIsNone(trouver_depense_plus_elevee([]))
+
+    def test_calculer_total_par_categorie(self):
+        depenses = depenses_exemple()
+        totaux = calculer_total_par_categorie(depenses)
+        self.assertEqual(totaux["Transport"], 75.50)
+        self.assertEqual(totaux["Alimentation"], 120.00)
+
+    def test_calculer_total_par_categorie_vide_donne_dictionnaire_vide(self):
+        self.assertEqual(calculer_total_par_categorie([]), {})
+
+    def test_afficher_statistiques(self):
+        depenses = depenses_exemple()
+        affichage = io.StringIO()
+        with redirect_stdout(affichage):
+            afficher_statistiques(depenses)
+        texte_affiche = affichage.getvalue()
+        self.assertIn("195.50", texte_affiche)
+        self.assertIn("65.17", texte_affiche)
+        self.assertIn("Épicerie", texte_affiche)
+        self.assertIn("Transport : 75.50", texte_affiche)
+
+    def test_afficher_statistiques_vide(self):
+        affichage = io.StringIO()
+        with redirect_stdout(affichage):
+            afficher_statistiques([])
         self.assertIn("Aucune dépense", affichage.getvalue())
 
 
