@@ -176,3 +176,36 @@ def modifier_depense(depenses):
 
     print("Dépense modifiée.")
     return depense_a_modifier
+
+
+def filtrer_par_categorie(depenses, categorie):
+    # retourne les dépenses de cette catégorie, sans tenir compte
+    # des majuscules (transport trouve Transport)
+    categorie_voulue = categorie.strip().lower()
+    depenses_trouvees = []
+    for depense in depenses:
+        if depense["categorie"].strip().lower() == categorie_voulue:
+            depenses_trouvees.append(depense)
+    return depenses_trouvees
+
+
+def filtrer_par_montant(depenses, montant_minimum, montant_maximum):
+    # retourne les dépenses entre le montant minimum et maximum, inclus
+    if montant_minimum > montant_maximum:
+        return []
+    depenses_trouvees = []
+    for depense in depenses:
+        if montant_minimum <= depense["montant"] <= montant_maximum:
+            depenses_trouvees.append(depense)
+    return depenses_trouvees
+
+
+def filtrer_par_periode(depenses, date_debut, date_fin):
+    # les dates sont en format AAAA-MM-JJ, on peut les comparer directement
+    if date_debut > date_fin:
+        return []
+    depenses_trouvees = []
+    for depense in depenses:
+        if date_debut <= depense["date"] <= date_fin:
+            depenses_trouvees.append(depense)
+    return depenses_trouvees

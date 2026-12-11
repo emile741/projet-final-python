@@ -11,6 +11,9 @@ from unittest.mock import patch
 from depenses import (
     afficher_depenses,
     ajouter_depense,
+    filtrer_par_categorie,
+    filtrer_par_montant,
+    filtrer_par_periode,
     modifier_depense,
     rechercher_depense,
     supprimer_depense,
@@ -214,6 +217,49 @@ class TestDepenses(unittest.TestCase):
             depense_modifiee = modifier_depense(depenses)
         self.assertIsNone(depense_modifiee)
         self.assertEqual(depenses[0]["montant"], 45.50)
+
+    def test_filtrer_par_categorie_trouve_les_bonnes_depenses(self):
+        depenses = depenses_exemple()
+        trouvees = filtrer_par_categorie(depenses, "Transport")
+        self.assertEqual(len(trouvees), 2)
+        self.assertEqual(trouvees[0]["description"], "Essence")
+
+    def test_filtrer_par_categorie_sans_tenir_compte_des_majuscules(self):
+        depenses = depenses_exemple()
+        trouvees = filtrer_par_categorie(depenses, "transport")
+        self.assertEqual(len(trouvees), 2)
+
+    def test_filtrer_par_categorie_absente_donne_liste_vide(self):
+        depenses = depenses_exemple()
+        trouvees = filtrer_par_categorie(depenses, "Inconnue")
+        self.assertEqual(trouvees, [])
+
+    def test_filtrer_par_montant_entre_min_et_max(self):
+        depenses = depenses_exemple()
+        trouvees = filtrer_par_montant(depenses, 40, 100)
+        self.assertEqual(len(trouvees), 1)
+        self.assertEqual(trouvees[0]["montant"], 45.50)
+
+    def test_filtrer_par_montant_bornes_incluses(self):
+        depenses = depenses_exemple()
+        trouvees = filtrer_par_montant(depenses, 30, 120)
+        self.assertEqual(len(trouvees), 3)
+
+    def test_filtrer_par_montant_min_plus_grand_que_max_donne_vide(self):
+        depenses = depenses_exemple()
+        trouvees = filtrer_par_montant(depenses, 100, 40)
+        self.assertEqual(trouvees, [])
+
+    def test_filtrer_par_periode_entre_debut_et_fin(self):
+        depenses = depenses_exemple()
+        trouvees = filtrer_par_periode(depenses, "2026-12-02", "2026-12-05")
+        self.assertEqual(len(trouvees), 2)
+        self.assertEqual(trouvees[0]["description"], "Épicerie")
+
+    def test_filtrer_par_periode_date_debut_apres_fin_donne_vide(self):
+        depenses = depenses_exemple()
+        trouvees = filtrer_par_periode(depenses, "2026-12-31", "2026-12-01")
+        self.assertEqual(trouvees, [])
 
     def test_afficher_depenses_affiche_chaque_depense(self):
         depenses = depenses_exemple()
