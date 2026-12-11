@@ -8,6 +8,7 @@ import unittest
 from contextlib import redirect_stdout
 from unittest.mock import patch
 
+from main import afficher_menu_principal, gerer_profil_utilisateur, main, menu_filtres
 from depenses import (
     afficher_depenses,
     afficher_statistiques,
@@ -331,6 +332,77 @@ class TestDepenses(unittest.TestCase):
         with redirect_stdout(affichage):
             afficher_statistiques([])
         self.assertIn("Aucune dépense", affichage.getvalue())
+
+
+class TestMenu(unittest.TestCase):
+    # tests de l'étape 3 (menu interactif)
+
+    def test_afficher_menu_principal_affiche_les_choix(self):
+        affichage = io.StringIO()
+        with redirect_stdout(affichage):
+            afficher_menu_principal()
+        texte_affiche = affichage.getvalue()
+        self.assertIn("1. Gérer le profil utilisateur", texte_affiche)
+        self.assertIn("9. Sauvegarder les données", texte_affiche)
+        self.assertIn("0. Quitter", texte_affiche)
+
+    def test_main_quitter_immediatement(self):
+        affichage = io.StringIO()
+        with simuler_saisies("0"):
+            with redirect_stdout(affichage):
+                main()
+        self.assertIn("Au revoir", affichage.getvalue())
+
+    def test_main_choix_invalide_puis_quitter(self):
+        affichage = io.StringIO()
+        with simuler_saisies("99", "0"):
+            with redirect_stdout(affichage):
+                main()
+        self.assertIn("Choix invalide", affichage.getvalue())
+
+    def test_main_ajouter_afficher_statistiques_puis_quitter(self):
+        affichage = io.StringIO()
+        # 2 = ajouter (montant, categorie, date, description)
+        # 5 = afficher, 8 = statistiques, 0 = quitter
+        with simuler_saisies(
+            "2", "45.50", "Transport", "2026-12-01", "Essence", "5", "8", "0"
+        ):
+            with redirect_stdout(affichage):
+                main()
+        texte_affiche = affichage.getvalue()
+        self.assertIn("Essence", texte_affiche)
+        self.assertIn("Montant total : 45.50", texte_affiche)
+
+    def test_main_rechercher_depense_absente(self):
+        affichage = io.StringIO()
+        # 6 = rechercher le numero 99, aucune depense
+        with simuler_saisies("6", "99", "0"):
+            with redirect_stdout(affichage):
+                main()
+        self.assertIn("Aucune dépense avec ce numéro", affichage.getvalue())
+
+    def test_gerer_profil_saisir_puis_afficher_puis_retour(self):
+        utilisateur = {}
+        affichage = io.StringIO()
+        # 1 = saisir, 2 = afficher, 0 = retour
+        with simuler_saisies(
+            "1", "Nadine", "Nadou", "20", "nadine@email.com", "2", "0"
+        ):
+            with redirect_stdout(affichage):
+                gerer_profil_utilisateur(utilisateur)
+        self.assertEqual(utilisateur["prenom"], "Nadine")
+        self.assertIn("Nadine", affichage.getvalue())
+
+    def test_menu_filtres_par_categorie(self):
+        depenses = depenses_exemple()
+        affichage = io.StringIO()
+        # 1 = par categorie, Transport, 0 = retour
+        with simuler_saisies("1", "Transport", "0"):
+            with redirect_stdout(affichage):
+                menu_filtres(depenses)
+        texte_affiche = affichage.getvalue()
+        self.assertIn("Essence", texte_affiche)
+        self.assertNotIn("Épicerie", texte_affiche)
 
 
 if __name__ == "__main__":

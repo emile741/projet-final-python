@@ -22,7 +22,7 @@ projet-final-python/
 - [x] Initialisation Git et dépôt GitHub
 - [x] Étape 1 — Gestion de l'utilisateur (`utilisateur.py`)
 - [x] Étape 2 — Gestion des dépenses (`depenses.py`)
-- [ ] Étape 3 — Menu interactif (`main.py`)
+- [x] Étape 3 — Menu interactif (`main.py`)
 - [ ] Étape 4 — Persistance des données JSON (`persistance.py`)
 - [ ] Tests finaux et livraison (ZIP + GitHub)
 
