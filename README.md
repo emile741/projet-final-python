@@ -20,7 +20,7 @@ projet-final-python/
 ## Étapes du projet
 
 - [x] Initialisation Git et dépôt GitHub
-- [ ] Étape 1 — Gestion de l'utilisateur (`utilisateur.py`)
+- [x] Étape 1 — Gestion de l'utilisateur (`utilisateur.py`)
 - [ ] Étape 2 — Gestion des dépenses (`depenses.py`)
 - [ ] Étape 3 — Menu interactif (`main.py`)
 - [ ] Étape 4 — Persistance des données JSON (`persistance.py`)
