@@ -39,8 +39,8 @@ def sauvegarder_utilisateur(utilisateur, nom_fichier="donnees.json"):
 
 
 def charger_utilisateur(nom_fichier="donnees.json"):
-    utilisateur_charge, depenses_chargees = charger_donnees(nom_fichier)
-    return utilisateur_charge
+    # retourne seulement l'utilisateur lu dans le fichier
+    return charger_donnees(nom_fichier)[0]
 
 
 def sauvegarder_depenses(depenses, nom_fichier="donnees.json"):
@@ -51,5 +51,4 @@ def sauvegarder_depenses(depenses, nom_fichier="donnees.json"):
 
 def charger_depenses(nom_fichier="donnees.json"):
     # sert surtout au démarrage : recharge les dépenses sauvegardées
-    utilisateur_charge, depenses_chargees = charger_donnees(nom_fichier)
-    return depenses_chargees
+    return charger_donnees(nom_fichier)[1]
