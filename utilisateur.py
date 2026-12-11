@@ -1,40 +1,19 @@
-"""Gestion du profil utilisateur.
-
-Ce module contient les fonctions permettant de saisir, d'afficher
-et de modifier les informations de l'utilisateur. Ces informations
-sont stockées dans un dictionnaire contenant les clés suivantes :
-``prenom``, ``nom``, ``age`` et ``courriel``.
-
-Exemple :
-    {
-        "prenom": "Nadine",
-        "nom": "Nadou",
-        "age": 20,
-        "courriel": "nadine.nadou@email.com"
-    }
-"""
+# Module de gestion de l'utilisateur.
+# Les informations sont gardées dans un dictionnaire :
+# prenom, nom, age et courriel.
 
 
 def _saisir_texte_non_vide(message):
-    """Demande une valeur textuelle non vide et la retourne.
-
-    La saisie est répétée tant que l'utilisateur n'entre rien
-    (ou seulement des espaces).
-    """
+    # redemande tant que la saisie est vide
     while True:
-        valeur = input(message).strip()
-        if valeur:
-            return valeur
+        texte_saisi = input(message).strip()
+        if texte_saisi:
+            return texte_saisi
         print("Erreur : la valeur ne peut pas être vide. Réessayez.")
 
 
 def _valider_courriel(courriel):
-    """Return True si le courriel possède un format acceptable.
-
-    Vérifications effectuées : aucun espace, un seul '@' sépare
-    une partie locale et un domaine non vides, et le domaine
-    contient un point suivi d'au moins un caractère.
-    """
+    # vérifie qu'il y a un @ et un point dans le domaine
     if not courriel or " " in courriel:
         return False
     if courriel.count("@") != 1:
@@ -49,11 +28,11 @@ def _valider_courriel(courriel):
 
 
 def _saisir_age(message="Entrez l'âge : "):
-    """Demande un âge valide (entier positif ou nul) et le retourne."""
+    # redemande tant que l'âge n'est pas un entier positif
     while True:
-        valeur = input(message).strip()
+        age_texte = input(message).strip()
         try:
-            age = int(valeur)
+            age = int(age_texte)
         except ValueError:
             print("Erreur : l'âge doit être un nombre entier. Réessayez.")
             continue
@@ -64,23 +43,16 @@ def _saisir_age(message="Entrez l'âge : "):
 
 
 def _saisir_courriel(message="Entrez le courriel : "):
-    """Demande un courriel valide et le retourne."""
+    # redemande tant que le courriel n'est pas valide
     while True:
-        courriel = input(message).strip()
-        if _valider_courriel(courriel):
-            return courriel
+        courriel_saisi = input(message).strip()
+        if _valider_courriel(courriel_saisi):
+            return courriel_saisi
         print("Erreur : courriel invalide. Réessayez.")
 
 
 def saisir_utilisateur(utilisateur):
-    """Saisit les informations de l'utilisateur dans le dictionnaire.
-
-    Args:
-        utilisateur (dict): Dictionnaire à remplir (modifié sur place).
-
-    Returns:
-        dict: Le dictionnaire ``utilisateur`` rempli et retourné.
-    """
+    # remplit le dictionnaire avec les infos tapées au clavier
     print("--- Saisie des informations de l'utilisateur ---")
     utilisateur["prenom"] = _saisir_texte_non_vide("Entrez le prénom : ")
     utilisateur["nom"] = _saisir_texte_non_vide("Entrez le nom : ")
@@ -90,12 +62,6 @@ def saisir_utilisateur(utilisateur):
 
 
 def afficher_utilisateur(utilisateur):
-    """Affiche les informations contenues dans le dictionnaire utilisateur.
-
-    Args:
-        utilisateur (dict): Dictionnaire contenant les informations
-            à afficher.
-    """
     if not utilisateur or not utilisateur.get("prenom"):
         print("Aucune information d'utilisateur à afficher.")
         return
@@ -108,18 +74,7 @@ def afficher_utilisateur(utilisateur):
 
 
 def modifier_utilisateur(utilisateur):
-    """Modifie les informations de l'utilisateur.
-
-    Pour chaque champ, la valeur actuelle est proposée : appuyer
-    sur Entrée conserve la valeur actuelle, sinon la nouvelle
-    valeur saisie (validée) remplace l'ancienne.
-
-    Args:
-        utilisateur (dict): Dictionnaire à modifier (modifié sur place).
-
-    Returns:
-        dict: Le dictionnaire ``utilisateur`` modifié et retourné.
-    """
+    # Entrée = on garde l'ancienne valeur, sinon on remplace
     if not utilisateur or not utilisateur.get("prenom"):
         print("Aucun utilisateur à modifier. Saisissez d'abord ses informations.")
         return saisir_utilisateur(utilisateur)
@@ -127,13 +82,13 @@ def modifier_utilisateur(utilisateur):
     print("--- Modification des informations de l'utilisateur ---")
     print("(Appuyez sur Entrée pour conserver la valeur actuelle.)")
 
-    prenom = input(f"Prénom [{utilisateur.get('prenom', '')}] : ").strip()
-    if prenom:
-        utilisateur["prenom"] = prenom
+    nouveau_prenom = input(f"Prénom [{utilisateur.get('prenom', '')}] : ").strip()
+    if nouveau_prenom:
+        utilisateur["prenom"] = nouveau_prenom
 
-    nom = input(f"Nom [{utilisateur.get('nom', '')}] : ").strip()
-    if nom:
-        utilisateur["nom"] = nom
+    nouveau_nom = input(f"Nom [{utilisateur.get('nom', '')}] : ").strip()
+    if nouveau_nom:
+        utilisateur["nom"] = nouveau_nom
 
     age_saisi = input(f"Âge [{utilisateur.get('age', '')}] : ").strip()
     if age_saisi:

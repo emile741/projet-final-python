@@ -1,11 +1,7 @@
-"""Scénarios de tests du projet.
-
-Exécution : python3 -m unittest tests -v
-
-Les tests couvrent chaque étape au fur et à mesure de son
-développement. Les saisies clavier sont simulées avec
-``unittest.mock.patch`` afin de rendre les tests automatisables.
-"""
+# Tests du projet.
+# Pour les lancer : python3 -m unittest tests -v
+# Les saisies clavier sont simulées avec mock pour ne pas
+# avoir à taper au clavier à chaque test.
 
 import io
 import unittest
@@ -19,19 +15,19 @@ from utilisateur import (
 )
 
 
-def simuler_saisies(*valeurs):
-    """Retourne un patch de builtins.input rejouant les valeurs données."""
-    return patch("builtins.input", side_effect=list(valeurs))
+def simuler_saisies(*saisies):
+    # fait semblant que l'utilisateur tape les saisies dans l'ordre
+    return patch("builtins.input", side_effect=list(saisies))
 
 
 class TestUtilisateur(unittest.TestCase):
-    """Étape 1 — Gestion de l'utilisateur."""
+    # tests de l'étape 1
 
     def test_saisir_utilisateur_remplit_le_dictionnaire(self):
         utilisateur = {}
         with simuler_saisies("Nadine", "Nadou", "20", "nadine.nadou@email.com"):
-            resultat = saisir_utilisateur(utilisateur)
-        self.assertIs(resultat, utilisateur)
+            utilisateur_retourne = saisir_utilisateur(utilisateur)
+        self.assertIs(utilisateur_retourne, utilisateur)
         self.assertEqual(
             utilisateur,
             {
@@ -65,20 +61,20 @@ class TestUtilisateur(unittest.TestCase):
             "age": 20,
             "courriel": "nadine.nadou@email.com",
         }
-        sortie = io.StringIO()
-        with redirect_stdout(sortie):
+        affichage = io.StringIO()
+        with redirect_stdout(affichage):
             afficher_utilisateur(utilisateur)
-        texte = sortie.getvalue()
-        self.assertIn("Nadine", texte)
-        self.assertIn("Nadou", texte)
-        self.assertIn("20", texte)
-        self.assertIn("nadine.nadou@email.com", texte)
+        texte_affiche = affichage.getvalue()
+        self.assertIn("Nadine", texte_affiche)
+        self.assertIn("Nadou", texte_affiche)
+        self.assertIn("20", texte_affiche)
+        self.assertIn("nadine.nadou@email.com", texte_affiche)
 
     def test_afficher_utilisateur_vide(self):
-        sortie = io.StringIO()
-        with redirect_stdout(sortie):
+        affichage = io.StringIO()
+        with redirect_stdout(affichage):
             afficher_utilisateur({})
-        self.assertIn("Aucune information", sortie.getvalue())
+        self.assertIn("Aucune information", affichage.getvalue())
 
     def test_modifier_utilisateur_conserve_valeurs_si_entree(self):
         utilisateur = {
